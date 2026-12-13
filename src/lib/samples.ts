@@ -1,5 +1,5 @@
 export const samples = [
-  { id: "payments", title: "How a profitable batch hides a loss", summary: "Trace a positive settlement total to a loss on one connected merchant. See what changes when a fee report arrives late." },
+  { id: "payments", title: "Can this merchant break even?", summary: "Trace 2,200 payments to the fees behind a merchant’s loss. Compare percentage pricing with a fixed fee on each sale." },
   { id: "ingestion", title: "Can we trust this trend?", summary: "Find a partial scoring run and repair the history without delaying new rankings." },
   { id: "sales", title: "Who owns the next conversation?", summary: "Reconcile two sources, a scheduled follow-up and a buyer’s reply in a sales pipeline." },
 ] as const;

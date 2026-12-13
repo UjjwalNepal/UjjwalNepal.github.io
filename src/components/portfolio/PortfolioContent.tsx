@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, Check, Copy, Github, Linkedin, Mail } from "l
 import { Link } from "react-router-dom";
 import { experience, profile, projects, skillGroups, type Project, type Channel } from "@/data/portfolio";
 import ProjectMark from "./ProjectMark";
+import FluxmapCase from "./FluxmapCase";
 
 export function AboutContent() {
   return <div className="portfolio-content">
@@ -36,12 +37,14 @@ export function WorkContent({ project }: { project?: Project }) {
       <div className="case-heading"><div><p className="eyebrow">{project.type}</p><h1>{project.title}</h1></div><ProjectMark id={project.id} /></div>
       <p className="content-lead">{project.description}</p>
       <div className="case-meta"><strong>{project.role}</strong><span>{project.tools.join(" · ")}</span></div>
-      <h2>{project.heading ?? "What I built"}</h2>
-      <ul className="contributions">{project.contributions.map(item => <li key={item}>{item}</li>)}</ul>
-      {project.takeaway && <p className="case-takeaway">{project.takeaway}</p>}
+      {project.id === "fluxmap" ? <FluxmapCase project={project} /> : <>
+        <h2>{project.heading ?? "What I built"}</h2>
+        <ul className="contributions">{project.contributions.map(item => <li key={item}>{item}</li>)}</ul>
+        {project.takeaway && <p className="case-takeaway">{project.takeaway}</p>}
+      </>}
       <div className="case-links">
         {project.links?.map(([label, url]) => <a key={url} className="text-action" href={url} target="_blank" rel="noreferrer">{label} <ArrowUpRight size={15} /></a>)}
-        {project.sample && <Link className="text-action" to={"/samples/" + project.sample + "/"}>{project.sample === "payments" ? "Trace a loss to one charge" : "Inspect a partial scoring run"} <ArrowRight size={15} /></Link>}
+        {project.sample === "ingestion" && <Link className="text-action" to={"/samples/" + project.sample + "/"}>Inspect a partial scoring run <ArrowRight size={15} /></Link>}
         <a className="text-action" href={"mailto:" + profile.email + "?subject=" + encodeURIComponent("A project similar to " + project.title)}>Discuss a similar project <ArrowUpRight size={15} /></a>
       </div>
       <Link className="next-project" to={"/work/" + next.id + "/"}><span>Next project<strong>{next.title}</strong></span><ArrowRight size={22} /></Link>

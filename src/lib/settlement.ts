@@ -7,34 +7,12 @@ export type Payment = {
   amount: number;
 } & ({ applicationFee: number; transfer?: never } | { transfer: number; applicationFee?: never });
 
-type FeeLine = {
+export type FeeLine = {
   id: string;
   charge: string;
   kind: "Interchange" | "Card network" | "Processing";
   cost: number;
 };
-
-export const payments: Payment[] = [
-  { id: "A1", merchant: "Aster", amount: 10000, applicationFee: 250 },
-  { id: "A2", merchant: "Aster", amount: 6000, applicationFee: 150 },
-  { id: "B1", merchant: "Birch", amount: 10000, transfer: 9750 },
-  { id: "B2", merchant: "Birch", amount: 6000, transfer: 5850 },
-];
-
-// In this example, each charge has one processing line and two separate
-// network cost lines. "complete" is a report status, never inferred by count.
-function lines(charge: string, interchange: number, network: number, processing: number): FeeLine[] {
-  return [
-    { id: charge + "-i", charge, kind: "Interchange", cost: interchange },
-    { id: charge + "-n", charge, kind: "Card network", cost: network },
-    { id: charge + "-p", charge, kind: "Processing", cost: processing },
-  ];
-}
-
-export const feeReport = [
-  ...lines("A1", 130, 10, 30), ...lines("A2", 78, 8, 30),
-  ...lines("B1", 235, 20, 30), ...lines("B2", 94, 10, 30),
-];
 
 export function reconcile(payments: Payment[], report: FeeLine[], complete: Set<string>) {
   const fees = new Map<string, FeeLine>();

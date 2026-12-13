@@ -1,64 +1,91 @@
 import { useState } from "react";
+import { Download } from "lucide-react";
 import { Link } from "react-router-dom";
-import { feeReport, payments, reconcile, totals } from "@/lib/settlement";
+import { birch, count, month, original, statementCSV, summarize, usd } from "@/lib/merchantPricing";
+import { Amount, FeeTrace } from "./FluxmapCase";
 
-const usd = (cents: number) => (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
-
-function Margin({ cents }: { cents: number | null }) {
-  if (cents === null) return <span className="unpriced">Pending</span>;
-  return <strong className={cents < 0 ? "loss" : "gain"}>{cents > 0 ? "+" : ""}{usd(cents)}</strong>;
+function exportMonth(groups: ReturnType<typeof month>) {
+  const csv = new Blob([statementCSV(groups)], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(csv);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "fictional-birch-payments-usd-cents.csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export default function PaymentAnalysis() {
-  const [late, setLate] = useState(false);
+  const [terms, setTerms] = useState(original);
   const [id, select] = useState("B1");
-  const reported = payments.filter(p => !late || p.id !== "B1");
-  const complete = new Set(reported.map(p => p.id));
-  const rows = reconcile(payments, feeReport.filter(f => complete.has(f.charge)), complete);
-  const batch = totals(rows);
-  const merchants = Array.from(new Set(rows.map(p => p.merchant)));
+  const [late, setLate] = useState(false);
+  const rows = month(terms, late ? "B1" : undefined).filter(row => row.merchant === "Birch");
   const selected = rows.find(row => row.id === id);
-  const account = totals(rows.filter(row => row.merchant === selected.merchant));
-  return <>
-    <p className="content-lead">Aster and Birch each sold $160 and paid the platform $4 in commission. The platform paid the card processing costs for both merchants. Did it earn money on both accounts?</p>
-    <div className="demo-area settlement">
-      <div role="group" aria-label="Fee report timing" className="report-switch">
-        <button aria-pressed={!late} onClick={() => setLate(false)}>All fees reported</button>
-        <button aria-pressed={late} onClick={() => { setLate(true); select("B1"); }}>B1 fees delayed</button>
+  const account = summarize(rows);
+  const rate = (terms.rateBps / 100).toFixed(2) + "%";
+  return <div className="fm-analysis">
+    <p className="content-lead">Birch processed $100,000 across 2,200 card payments. The platform collected 2.50% per sale and lost $170 after fees. What would a different contract have changed?</p>
+    <p className="fm-note">A fictional month in USD, based on the pricing problem in <Link to="/work/fluxmap/">the Fluxmap case study</Link>. All costs and rates here are illustrative.</p>
+    <section className="fm-pricing">
+      <h2>Reprice the same payments</h2>
+      <p>Only Birch’s contract changes. Sales, card mix and costs stay fixed. Each commission rounds to the nearest cent before the monthly total is calculated.</p>
+      <div className="fm-controls">
+        <label>Rate per sale <output>{rate}</output>
+          <input aria-label="Commission percentage" aria-valuetext={rate} type="range" min="175" max="325" step="1" value={terms.rateBps}
+            onChange={e => setTerms({ ...terms, rateBps: Number(e.target.value) })} />
+        </label>
+        <label>Fixed fee per sale <output>{usd(terms.fixedCents)}</output>
+          <input aria-label="Fixed fee in cents" aria-valuetext={usd(terms.fixedCents)} type="range" min="0" max="30" step="1" value={terms.fixedCents}
+            onChange={e => setTerms({ ...terms, fixedCents: Number(e.target.value) })} />
+        </label>
       </div>
-      <table className="margin-table">
-        <caption className="sr-only">Platform margin by connected merchant in USD</caption>
-        <thead><tr><th scope="col">Merchant</th><th scope="col">Sales</th><th scope="col">Commission</th><th scope="col">Costs</th><th scope="col">Margin</th></tr></thead>
-        <tbody>{[...merchants, "Total"].map(name => {
-          const group = name === "Total" ? batch : totals(rows.filter(row => row.merchant === name));
-          return <tr key={name}><th scope="row">{name}</th><td>{usd(group.amount)}</td><td>{usd(group.commission)}</td>
-            <td>{group.costs === null ? "Pending" : usd(group.costs)}</td><td><Margin cents={group.margin} /></td></tr>;
-        })}</tbody>
-      </table>
-      <p aria-live="polite">{late
-        ? "The merchant transfer tells us what Birch paid in commission. Until B1’s fees arrive, neither Birch’s margin nor the batch total is final."
-        : "The batch earned " + usd(batch.margin) + " after payment costs. Aster’s gains hid a loss on Birch. Compare B1 with A1 to see where the two $100 payments diverged."}</p>
-      <h2>Trace a payment</h2>
-      <div className="charge-picker" role="group" aria-label="Select a charge">
-        {rows.map(row => <button key={row.id} onClick={() => select(row.id)} aria-pressed={selected.id === row.id}>
-          <span>{row.id} · {row.merchant}</span><span>{usd(row.amount)}</span><Margin cents={row.margin} />
+      <div className="report-switch" role="group" aria-label="Compare contract terms">
+        {[
+          { label: "Original contract", rateBps: 250, fixedCents: 0 },
+          { label: "2.67% of sales", rateBps: 267, fixedCents: 0 },
+          { label: "2.50% plus 8¢", rateBps: 250, fixedCents: 8 },
+        ].map(({ label, rateBps, fixedCents }) =>
+          <button key={label} aria-pressed={terms.rateBps === rateBps && terms.fixedCents === fixedCents}
+            onClick={() => setTerms({ rateBps, fixedCents })}>{label}</button>)}
+      </div>
+      <div className="fm-outcome" aria-live="polite">
+        <div><span>Commission</span><strong>{usd(account.commission, 0)}</strong></div>
+        <div><span>Costs</span><strong>{late ? "Pending" : usd(account.costs, 0)}</strong></div>
+        <div><span>Margin</span><Amount cents={account.margin} /></div>
+        <p>{late ? "The credit card fee report is missing. This leaves 600 payments unresolved, so the full month stays open."
+          : account.lossCount > 0 ? <>{count(account.lossCount)} payments still lose money. They cost the platform {usd(account.losses, 0)} more than they earn. Other payments contribute {usd(account.margin + account.losses, 0)}.</>
+          : <>Every payment covers its costs. The platform collects {usd(account.commission - birch.commission, 0)} more from Birch than under the original contract.</>}</p>
+      </div>
+    </section>
+    <section>
+      <h2>Where the margin comes from</h2>
+      <p>Each row groups payments with identical costs. Select a group to see one charge and the amount transferred to Birch.</p>
+      <div className="fm-cohorts" role="group" aria-label="Payment groups">
+        <div aria-hidden="true"><span>Card &amp; sale</span><span>Count</span><span>Each</span><span>Margin</span></div>
+        {rows.map(row => <button key={row.id} aria-pressed={selected.id === row.id} onClick={() => select(row.id)}>
+          <span>{row.card} · {usd(row.amount, 0)}</span><span>{count(row.count)}</span>
+          <span><span className="sr-only">Per payment </span><Amount cents={row.margin} decimals={2} /></span>
+          <span><span className="sr-only">Group total </span><Amount cents={row.margin === null ? null : row.margin * row.count} /></span>
         </button>)}
       </div>
-      <div aria-live="polite">
-        <p>{selected.applicationFee !== undefined
-          ? <>For {selected.id}, the application fee records the {usd(selected.commission)} commission directly. Its receipt represents the same money, so it counts once.</>
-          : <>For {selected.id}, the platform transferred {usd(selected.transfer)} of the {usd(selected.amount)} charge to {selected.merchant}. The remaining {usd(selected.commission)} is its commission before costs.</>}</p>
-        <dl className="sample-ledger">
-          <div><dt>Platform commission</dt><dd>{usd(selected.commission)}</dd></div>
-          {selected.items.map(line => <div key={line.id}><dt>{line.kind}</dt><dd>{usd(-line.cost)}</dd></div>)}
-          {selected.costs === null && <div><dt>Payment costs</dt><dd>Awaiting report</dd></div>}
-          <div><dt>Margin on {selected.id}</dt><dd><Margin cents={selected.margin} /></dd></div>
-        </dl>
-        {selected.margin !== null && <p>{selected.margin < 0
-          ? <>Interchange and network costs alone exceeded the commission. The platform needed {usd(selected.costs)} to break even on B1. B2 earned {usd(account.margin - selected.margin)}, leaving a {usd(-account.margin)} loss on Birch.</>
-          : <>The platform kept {usd(selected.margin)} on {selected.id} after payment costs. {account.margin === null ? "The other payment is still missing its fee report." : "Check the other payment before judging the merchant’s overall margin."}</>}</p>}
+      <div className="fm-detail" aria-live="polite">
+        <div>
+          <h3>{usd(selected.amount, 0)} {selected.card.toLowerCase()} payment</h3>
+          <p>The platform transfers {usd(selected.transfer)} to Birch. The difference between the sale and that transfer is the commission. The platform pays the costs listed here.</p>
+          <p>{selected.costs === null ? "Without the fee report, the transfer tells us the commission but leaves the cost unknown."
+            : selected.id === "B1" ? "The issuing bank’s interchange and the network fee together come to $2.55 before the processor takes its 30¢."
+            : selected.id === "B2" ? "A 30¢ processing cost absorbs 1.50% of this small sale. On a $100 payment the same 30¢ costs just 0.30%."
+            : "Compared with a $100 credit payment, this debit sale costs $1.05 less in interchange and 10¢ less in network fees."}</p>
+        </div>
+        <FeeTrace row={selected} />
       </div>
-    </div>
-    <p className="method-note">Fictional USD figures illustrate the problem I worked on at <Link to="/work/fluxmap/">Fluxmap</Link>. These amounts represent neither actual Stripe rates nor customer results. Margin excludes other business expenses.</p>
-  </>;
+      <label className="fm-delay"><input type="checkbox" checked={late} onChange={e => { setLate(e.target.checked); select("B1"); }} />Show the month before the credit card fees arrive</label>
+    </section>
+    <section>
+      <h2>Why 2.67% still falls short</h2>
+      <p>On paper, $2,670 in costs divided by $100,000 in sales gives a break-even rate of 2.67%. On a $20 sale that rate yields 53.4¢, rounded to 53¢. Across 1,500 small sales the missing fractions add up to $6.</p>
+      <p>Adding 8¢ to the original fee instead would cover the month by $6. It would also put more of the increase on small orders, while each $100 credit payment would still lose 27¢. The choice depends on which part of the contract the platform wants to change.</p>
+      <button className="text-action" onClick={() => exportMonth(rows)}><Download size={16} /> Download 2,200 fictional payments (CSV)</button>
+      <p className="fm-note">The export uses the selected terms and integer USD cents. Blank costs indicate a missing report. This example excludes refunds, disputes, tax, subscriptions and operating expenses.</p>
+    </section>
+  </div>;
 }
