@@ -1,5 +1,6 @@
 
 import { Helmet } from "react-helmet";
+import { profile } from "@/data/portfolio";
 
 interface SEOHeadProps {
   title?: string;
@@ -13,7 +14,7 @@ const SEOHead = ({
   title = "Ujjwal Raj Nepal | Product Leader & Technologist",
   description = "Product leadership, technical direction, and hands-on engineering. Building useful products from Nepal since 2016.",
   keywords = "Ujjwal Raj Nepal, fractional CTO, SaaS, workflow automation, full stack engineering, AI integration, data pipelines, payments",
-  ogImage = "/images/ujjwal-nepal.jpg",
+  ogImage = profile.portrait,
   ogUrl = "https://ujjwalnepal.me/",
 }: SEOHeadProps) => {
   const imageUrl = new URL(ogImage, ogUrl).href;

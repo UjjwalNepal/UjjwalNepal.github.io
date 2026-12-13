@@ -1,5 +1,6 @@
 export const profile = {
   name: "Ujjwal Raj Nepal",
+  portrait: "/images/ujjwal-raj-nepal-linkedin.png",
   role: "Product engineer & automation consultant",
   email: "nepalujjwal95@gmail.com",
   github: "https://github.com/UjjwalNepal",

@@ -8,7 +8,7 @@ Reviewed [Paco Coursey](https://paco.me/), [Frank Chimero](https://frankchimero.
 
 Typography alternatives included system sans-serif, [Public Sans](https://digital.gov/resources/an-introduction-to-typography), and [IBM Plex Sans](https://www.ibm.com/plex/). The selected font is IBM Plex Sans at weights 400–600, self-hosted as a 40 KB Latin WOFF2 with a system fallback for Devanagari. Its unchanged SIL Open Font License is in `public/fonts/OFL.txt`. There are no Google Fonts requests in the current design. Body text uses 16–21px, with compact labels reserved for secondary information.
 
-The portrait is the user's existing public [GitHub avatar](https://avatars.githubusercontent.com/u/13235054?v=4), saved unchanged as `public/images/ujjwal-nepal.jpg`. It is a real photo, not generated artwork. The former generated room images are no longer loaded by the site or used for social previews.
+The homepage and social previews share the portrait from [Ujjwal Raj Nepal’s LinkedIn profile](https://www.linkedin.com/in/ujjwal-raj-nepal-6526a2b0/). The unmodified 800 × 800 PNG is served from `public/images/ujjwal-raj-nepal-linkedin.png` so visitors can see it without signing in to LinkedIn.
 
 ## Preserved content and behavior
 

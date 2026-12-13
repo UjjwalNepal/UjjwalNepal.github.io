@@ -29,7 +29,7 @@ function Home({ season }: { season: DeskSeason }) {
         </div>
       </div>
       <aside className="intro-portrait">
-        <img src="/images/ujjwal-nepal.jpg" width="460" height="460" alt="Ujjwal Raj Nepal outdoors" />
+        <img src={profile.portrait} width="800" height="800" alt={profile.name} />
         <div className="portrait-caption"><span><span lang="ne">नमस्ते</span> from Nepal</span>
           <time dateTime={season.now.toISOString()}>{new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kathmandu", hour: "2-digit", minute: "2-digit" }).format(season.now)} NPT</time>
         </div>
