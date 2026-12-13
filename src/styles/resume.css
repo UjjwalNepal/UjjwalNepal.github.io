@@ -1,67 +1,55 @@
 .resume-view { padding: 32px 24px 70px; }
-.resume-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; max-width: 920px; margin: 0 auto 30px; font-size: 14px; }
-.resume-toolbar button { display: flex; align-items: center; gap: 9px; padding: 11px 16px; border: 1px solid var(--line); background: white; }
-.resume-toolbar button:hover { border-color: var(--ink); }
-.resume-paper { max-width: 920px; margin: auto; padding: 55px 60px 35px; background: #fff; border-top: 3px solid var(--ink); }
-.resume-paper h1 { font: 500 46px/1.1 var(--sans); letter-spacing: -2px; margin: 18px 0 14px; }
-.resume-paper p, .resume-paper li { font-size: 14px; line-height: 1.75; color: #4f554d; }
-.resume-paper .eyebrow { font-size: 12px; color: var(--muted); letter-spacing: 0; }
+.resume-toolbar { display: flex; align-items: center; gap: 20px; max-width: 920px; margin: 0 auto 26px; font-size: 15px; }
+.resume-toolbar button { margin-left: auto; display: flex; align-items: center; gap: 7px; padding-block: 11px; }
+.resume-toolbar button:hover { color: var(--accent); }
+.resume-paper { max-width: 920px; margin: auto; padding: 48px 56px 35px; background: #fff; border-top: 3px solid var(--accent); }
+.resume-paper h1 { font: 500 46px/1.1 var(--sans); letter-spacing: -2px; margin: 13px 0; }
+.resume-paper p { font-size: 16px; line-height: 1.6; color: #3e453e; }
+.resume-paper p + p { margin-top: 6px; }
+.resume-paper .eyebrow, .resume-paper h2 { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: .9px; color: var(--accent); }
 .resume-paper .resume-role { font-size: 18px; color: var(--ink); }
-.resume-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 22px; font-size: 12px; line-height: 1.6; }
-.resume-links a { text-decoration: underline; text-underline-offset: 3px; }
-.resume-paper section { border-top: 1px solid var(--line); padding-top: 24px; margin-top: 30px; }
-.resume-paper h2 { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin-bottom: 17px; }
-.resume-paper h3 { font-size: 16px; font-weight: 500; line-height: 1.4; }
-.resume-paper h4 { font-size: 13px; font-weight: 400; margin: 5px 0 10px; color: var(--muted); }
-.resume-paper article { margin-bottom: 27px; break-inside: avoid; }
+.resume-links, .resume-footer { display: flex; flex-wrap: wrap; gap: 6px 19px; margin-top: 17px; font-size: 14px; }
+.resume-paper a { text-decoration: underline; text-decoration-color: #849a90; text-underline-offset: 3px; }
+.cv-summary { margin-top: 20px; }
+.resume-paper section, .resume-footer { border-top: 1px solid var(--line); padding-top: 23px; margin-top: 27px; }
+.resume-paper h2 { margin-bottom: 14px; }
+.resume-paper h3 { font-size: 18px; font-weight: 500; line-height: 1.4; }
+.resume-paper article { margin-bottom: 21px; break-inside: avoid; }
 .resume-paper article:last-child { margin-bottom: 0; }
-.resume-job-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 25px; }
-.resume-job-heading span { flex-shrink: 0; font-size: 11px; color: var(--muted); }
-.resume-paper ul { list-style: disc; padding-left: 18px; }
-.resume-paper li { padding-left: 3px; margin: 5px 0; }
-.resume-capabilities, .resume-skill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 35px; }
-.resume-capabilities h3, .resume-skill-grid h3 { font-size: 14px; margin-bottom: 7px; }
-.resume-capabilities p, .resume-skill-grid p { font-size: 13px; }
-.resume-skill-grid > div, .resume-featured-product { break-inside: avoid; }
-.resume-product-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; }
-.resume-product-heading a { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
-.resume-paper .resume-product-heading h3 { font-size: 24px; letter-spacing: -.5px; }
-.resume-footer { display: flex; justify-content: space-between; gap: 20px; border-top: 1px solid var(--line); padding-top: 20px; margin-top: 35px; font-size: 11px; color: var(--muted); }
-.resume-footer a { color: var(--ink); }
-@media (max-width: 600px) {
-  .resume-view { padding: 20px 14px 35px; }
-  .resume-toolbar { font-size: 12px; gap: 12px; margin-bottom: 22px; }
-  .resume-toolbar button { padding: 10px; font-size: 12px; }
-  .resume-paper { padding: 30px 22px; }
-  .resume-paper h1 { font-size: 37px; letter-spacing: -1.5px; }
+.resume-job-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 22px; flex-wrap: wrap; margin-bottom: 7px; }
+.resume-job-heading span { font-size: 14px; color: var(--muted); }
+.resume-skill { display: grid; grid-template-columns: 180px 1fr; margin-bottom: 8px; }
+.resume-skill h3, .resume-skill p { font-size: 15px; line-height: 1.5; }
+.resume-footer { justify-content: space-between; color: var(--accent); }
+@media screen and (max-width: 680px) {
+  .resume-view { padding: 14px 12px 32px; }
+  .resume-toolbar { font-size: 13px; gap: 13px; margin: 0 6px 16px; }
+  .resume-toolbar .solid-link { padding: 8px 11px; font-size: 13px; }
+  .resume-paper { padding: 28px 20px; }
+  .resume-paper h1 { font-size: 35px; letter-spacing: -1.5px; }
   .resume-paper .resume-role { font-size: 17px; }
-  .resume-links { gap: 8px 16px; }
-  .resume-capabilities, .resume-skill-grid { grid-template-columns: 1fr; gap: 22px; }
+  .resume-skill { display: block; }
   .resume-job-heading { display: block; }
-  .resume-job-heading span { display: block; margin-top: 5px; }
-  .resume-footer { flex-direction: column; gap: 7px; }
 }
 @media print {
-  @page { size: A4; margin: 14mm 16mm; }
-  .resume-view { padding: 0; background: white; color: black; }
+  html, body { background: #fff !important; }
+  @page { size: A4; margin: 13mm 15mm; }
+  .resume-view { padding: 0; background: white; color: black; min-height: 0; print-color-adjust: exact; }
   .resume-toolbar { display: none; }
   .resume-paper { padding: 0; max-width: none; border: 0; }
-  .resume-paper h1 { font-size: 27pt; margin: 8pt 0; letter-spacing: -1pt; }
-  .resume-paper .eyebrow { font-size: 8pt; }
+  .resume-paper h1 { font-size: 28pt; margin: 5pt 0; letter-spacing: -1pt; }
+  .resume-paper .eyebrow, .resume-paper h2 { font-size: 9pt; }
   .resume-paper .resume-role { font-size: 12pt; }
-  .resume-links { font-size: 8pt; margin-top: 10pt; gap: 5pt 12pt; }
-  .resume-paper section { padding-top: 10pt; margin-top: 14pt; }
-  .resume-paper h2 { font-size: 8pt; margin-bottom: 9pt; break-after: avoid; }
-  .resume-paper h3 { font-size: 10pt; }
-  .resume-paper h4 { font-size: 9pt; margin: 3pt 0 6pt; }
-  .resume-paper p, .resume-paper li { font-size: 9.5pt; line-height: 1.5; color: #333; }
-  .resume-paper article { margin-bottom: 12pt; }
-  .resume-paper .resume-product-heading h3 { font-size: 14pt; }
-  .resume-product-heading a, .resume-job-heading span { font-size: 8pt; }
-  .resume-capabilities, .resume-skill-grid { grid-template-columns: 1fr 1fr; gap: 12pt 20pt; }
-  .resume-capabilities h3, .resume-skill-grid h3 { font-size: 9pt; margin-bottom: 4pt; }
-  .resume-capabilities p, .resume-skill-grid p { font-size: 9pt; }
-  .resume-header, .resume-summary, .resume-strengths { break-inside: avoid; }
-  .resume-job-heading { display: flex; }
-  .resume-footer { flex-direction: row; font-size: 8pt; margin-top: 16pt; padding-top: 10pt; }
+  .resume-links, .resume-footer { font-size: 9pt; margin-top: 8pt; }
+  .cv-summary { margin-top: 10pt; }
+  .resume-paper section, .resume-footer { padding-top: 9pt; margin-top: 11pt; }
+  .resume-paper h2 { margin-bottom: 7pt; }
+  .resume-paper h3 { font-size: 11.5pt; }
+  .resume-paper p { font-size: 10.5pt; line-height: 1.4; }
+  .resume-paper p + p { margin-top: 3pt; }
+  .resume-paper article { margin-bottom: 10pt; }
+  .resume-job-heading { margin-bottom: 3pt; }
+  .resume-job-heading span { font-size: 9.5pt; }
+  .resume-skill { grid-template-columns: 113pt 1fr; margin-bottom: 3pt; }
+  .resume-skill h3, .resume-skill p { font-size: 9pt; }
 }

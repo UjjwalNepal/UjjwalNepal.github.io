@@ -4,10 +4,10 @@ import { Link } from "react-router-dom";
 import { profile } from "@/data/portfolio";
 
 const chapters = [
-  { label: "Find the problem", icon: Compass, question: "What is worth building?", title: "Start with someone’s day.", description: "Before a feature list, I want a clear picture of the person, the problem, and the change we hope to make. A useful product starts with a specific need.", artifact: "A clear problem, a real user, one useful outcome.", example: "HowApp", evidence: "Shaped a parenting product around practical activities and community, taking it from concept to delivery.", project: "howapp" },
-  { label: "Make the call", icon: Layers3, question: "What should we do first?", title: "Ambition needs a small first step.", description: "I like big ideas with a small, testable starting point. Scope is a product decision: choose what matters now, name the tradeoffs, and leave room to learn.", artifact: "A focused first release and explicit tradeoffs.", example: "Fresh KTM", evidence: "Connected supply chain, point of sale, accounting, and billing in an integrated agritech ERP.", project: "fresh-ktm" },
-  { label: "Build together", icon: Users, question: "How do we get there?", title: "Give people context, then ownership.", description: "Product, design, and engineering work better with a shared picture of success. I bridge those conversations and stay close enough to the code to understand the cost of a decision.", artifact: "Shared direction, clear ownership, working software.", example: "Farspeak", evidence: "Served as CTO of an AI developer toolkit, before WhosLive.", project: "farspeak" },
-  { label: "Keep learning", icon: Rocket, question: "What happens after launch?", title: "Shipping opens the conversation.", description: "A release is a chance to listen. I want to understand what people actually use, where they get stuck, and whether the product deserves the next investment of time.", artifact: "The next question to answer, not just the next feature.", example: "Spelly", evidence: "Brought together native iOS, AR storytelling, machine learning, and AWS infrastructure in a working product.", project: "spelly" },
+  { label: "Discovery", icon: Compass, question: "Who needs this?", title: "Walk through a real task.", description: "I ask the person doing the work to show me a recent case. A returned order, for instance, tells us which screens, people and accounts a change will affect.", artifact: "A short workflow map and a check for each handoff.", example: "Fresh KTM", evidence: "I connected purchase returns to the right vendor in the ERP.", project: "fresh-ktm" },
+  { label: "Scope", icon: Layers3, question: "What comes first?", title: "Agree on a working example.", description: "I describe a first release in terms the founder can test. For a family activity planner, a parent should be able to find an experiment and add it to Saturday’s plan.", artifact: "One end-to-end task we can review together.", example: "HowApp", evidence: "I built activity discovery and planning with our design and engineering team.", project: "howapp" },
+  { label: "Delivery", icon: Users, question: "How do we check the work?", title: "Review a difficult case together.", description: "I bring a working version to the review and show what happens when an input is missing or a service is unavailable. We decide what the person using it needs to know.", artifact: "A working demo and clear release criteria.", example: "WhosLive Discovery", evidence: "A failed platform check and a confirmed stream ending lead to different messages.", project: "whoslive" },
+  { label: "Operations", icon: Rocket, question: "What happens after launch?", title: "Plan for a missed run.", description: "I check what reached the user, identify any gaps and test the recovery process. For a data product, that means comparing reports against the records we expected to receive.", artifact: "Checks the team can run and a way to recover missing data.", example: "WhosLive Radar", evidence: "I built a job to recalculate missing daily scores.", project: "radar" },
 ];
 
 export default function LeadershipContent() {
@@ -15,9 +15,9 @@ export default function LeadershipContent() {
   const chapter = chapters[active];
   return <div className="portfolio-content leadership-content">
     <p className="eyebrow">Product & leadership</p>
-    <h1>How I work.</h1>
+    <h1>How I work</h1>
     <p className="content-lead">I work best when I can help decide what to build and take responsibility for getting it out. Here’s how I approach those decisions.</p>
-    <div className="leadership-statement"><span>The work</span><p>Product direction <i>×</i> technical depth <i>×</i> people</p></div>
+    <div className="leadership-statement"><span>Starting point</span><p>What should someone be able to do when we’re done?</p></div>
     <p className="playbook-invite">Four parts of the process.</p>
     <div className="playbook-tabs" role="tablist" aria-label="Product leadership playbook">{chapters.map((item, index) => <button key={item.label} id={`chapter-tab-${index}`} role="tab" aria-selected={active === index} aria-controls="chapter-panel" tabIndex={active === index ? 0 : -1} onClick={() => setActive(index)} onKeyDown={event => {
       let next = index;
@@ -31,7 +31,7 @@ export default function LeadershipContent() {
     <section className="playbook-panel" id="chapter-panel" role="tabpanel" aria-labelledby={`chapter-tab-${active}`} tabIndex={0}>
       <span className="chapter-question">{chapter.question}</span><h3>{chapter.title}</h3><p>{chapter.description}</p>
       <div className="chapter-artifact"><span>The outcome</span><p>{chapter.artifact}</p></div>
-      <div className="chapter-evidence"><small>In practice · {chapter.example}</small><p>{chapter.evidence}</p><Link to={`/#work/${chapter.project}`}>Explore the work <ArrowUpRight size={14} /></Link></div>
+      <div className="chapter-evidence"><small>In practice · {chapter.example}</small><p>{chapter.evidence}</p><Link to={`/work/${chapter.project}/`}>Explore the work <ArrowUpRight size={14} /></Link></div>
     </section>
     <div className="builder-invitation"><span className="builder-mark" aria-hidden="true">↗</span><div><h3>Working on something new?</h3><p>I’m interested in early products, team leadership, and technical direction.</p><a href={`mailto:${profile.email}?subject=Let's%20build%20something`}>Let’s talk about it <ArrowRight size={15} /></a></div></div>
   </div>;

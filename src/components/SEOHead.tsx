@@ -12,7 +12,7 @@ interface SEOHeadProps {
 const SEOHead = ({
   title = "Ujjwal Raj Nepal | Product Leader & Technologist",
   description = "Product leadership, technical direction, and hands-on engineering. Building useful products from Nepal since 2016.",
-  keywords = "Ujjwal Raj Nepal, product leadership, CTO, entrepreneurship, product strategy, full stack engineering, AI, AR, cloud, mobile apps",
+  keywords = "Ujjwal Raj Nepal, fractional CTO, SaaS, workflow automation, full stack engineering, AI integration, data pipelines, payments",
   ogImage = "/images/ujjwal-nepal.jpg",
   ogUrl = "https://ujjwalnepal.me/",
 }: SEOHeadProps) => {

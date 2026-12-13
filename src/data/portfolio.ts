@@ -1,123 +1,186 @@
 export const profile = {
   name: "Ujjwal Raj Nepal",
-  role: "Product leader & hands-on technologist",
+  role: "Product engineer & automation consultant",
   email: "nepalujjwal95@gmail.com",
-  github: "https://github.com/ujjwalnepal",
-  linkedin: "https://np.linkedin.com/in/ujjwal-raj-nepal-6526a2b0",
-  introduction: "I’m Ujjwal Raj Nepal, a product leader and engineer based in Nepal. Previously CTO at Farspeak, with work across live-streaming, AI, enterprise systems, and mobile apps.",
-  biography: "I’m Ujjwal, a product leader and engineer based in Nepal. I started building software in 2016. Since then, I’ve served as CTO at Farspeak, led the team behind HowApp, and built systems across mobile, AI, and enterprise operations.",
-  resumeSummary: "Product leader and hands-on technologist building software since 2016. Experience spans CTO responsibilities, cross-functional team leadership, product delivery, and full-stack engineering. Brings an entrepreneurial approach to translating business needs into focused products, with work across AI developer tools, enterprise operations, mobile, and augmented reality.",
+  github: "https://github.com/UjjwalNepal",
+  linkedin: "https://www.linkedin.com/in/ujjwal-raj-nepal-6526a2b0/",
+  website: "https://ujjwalnepal.me",
+  cv: "/Ujjwal-Raj-Nepal-CV.pdf",
+  introduction: "I build SaaS products with founders, take over existing projects and automate sales, billing and day-to-day operations.",
+  biography: "I’m a hands-on engineer based in Nepal. I’ve been building software since 2016, from GPS tracking for fleet operators to AI-assisted discovery at WhosLive.",
+  availability: "I work remotely from Nepal and can overlap 3–4 hours with a US team’s working day.",
 };
 
-// Based on the résumé details in the existing About, Experience, and Skills sections.
-// Start dates are preserved without assuming that every engagement is still current.
-interface Experience {
-  company: string;
-  role: string;
-  since?: string;
-  year?: string;
-  period?: string;
-  description: string;
-  bullets: readonly string[];
-}
-
-export const experience: readonly Experience[] = [
-  { company: "Farspeak", role: "Chief Technology Officer (CTO)", period: "Before WhosLive", description: "Served as CTO at Farspeak, an AI developer toolkit for working with structured data and documents through natural-language queries.", bullets: ["Served as CTO of an AI developer platform for querying structured records and documents in natural language."] },
-  { company: "Fresh KTM", role: "Lead Technical Consultant", since: "Apr 2022", year: "2022", description: "Led development of an agritech ERP, connecting supply chain operations, point of sale, accounting, and billing. Designed scalable systems and CI/CD pipelines.", bullets: ["Architected and led development of an agritech ERP connecting supply chain, point of sale, accounting, and billing workflows.", "Established scalable system architecture, CI/CD pipelines, and DevOps practices to support product delivery."] },
-  { company: "Stealth AI Startup", role: "Lead Full-stack Developer", since: "Oct 2021", year: "2021", description: "Built Spelly, an iOS AR storytelling app, with ARKit and RealityKit. Integrated CoreML and language models, supported by a scalable NoSQL backend on AWS.", bullets: ["Led development of Spelly, a native iOS storytelling app combining Swift, ARKit, RealityKit, CoreML, and language models.", "Engineered a scalable NoSQL backend and serverless infrastructure on AWS to support the application."] },
-  { company: "HowApp: Play at Home", role: "Full-stack Developer / Project Manager", since: "Apr 2019", year: "2019", description: "Took a parenting app from concept to delivery, leading developers and designers and shaping a product centered on community and practical activities.", bullets: ["Led developers and designers from concept to delivery of a parenting platform, combining product direction with hands-on development.", "Shaped and built community features and practical activities around the needs of parents."] },
-  { company: "Otonomis", role: "ML Engineer / Full-stack Developer", since: "May 2017", year: "2017", description: "Developed a vehicle fleet tracking platform, a scalable tracking server, and native iOS and Android apps for real-time location and reporting.", bullets: ["Built a fleet management platform with a scalable tracking server, real-time location data, and reporting.", "Developed native iOS and Android applications connecting fleet operations with mobile users."] },
-  { company: "Computer Science Research and Development Center", role: "Engineer", since: "Apr 2016", year: "2016", description: "Researched and developed cross-platform mobile applications, with an emphasis on adaptive interfaces and a consistent experience across iOS and Android.", bullets: ["Researched and developed cross-platform mobile applications with adaptive interfaces and consistent iOS and Android experiences."] },
-];
-
-export interface Project {
+export type Project = {
   id: string;
-  number: string;
   title: string;
-  subtitle: string;
-  category: "PLATFORMS" | "AR & AI" | "MOBILE";
-  year?: string;
-  period?: string;
-  tapeLabel?: string;
-  color: "sage" | "terracotta" | "ochre" | "blue" | "violet" | "teal";
-  role?: string;
   type: string;
+  category: "Data & AI" | "Business systems" | "Apps & devices";
+  role: string;
   summary: string;
   description: string;
-  contributions?: readonly string[];
-  highlights?: readonly string[];
-  tools: readonly string[];
-  url?: string;
-  urlLabel?: string;
-}
+  contributions: string[];
+  tools: string[];
+  links?: [string, string][];
+  sample?: "ingestion" | "payments";
+};
 
-export const projects: readonly Project[] = [
+export const projects: Project[] = [
   {
-    id: "whoslive", number: "01", title: "WhosLive", subtitle: "Find your people. Catch them live.", category: "PLATFORMS", color: "violet", tapeLabel: "LIVE", type: "Live streaming · Discovery · Mobile",
-    summary: "One place to discover live streams and keep up with creators across Twitch, YouTube, Kick, and Rumble.",
-    description: "WhosLive brings live-stream discovery together across platforms. Viewers can explore gaming, sports, entertainment, and live events, personalize their feed, and follow the creators they want to catch live.",
-    // Public product capabilities; personal role, dates, and contributions await confirmation.
-    highlights: ["Browse trending streams and search by category across multiple streaming platforms.", "Connect streaming accounts and personalize a feed around favorite creators and interests.", "Follow creators and receive updates when they go live."],
-    tools: ["Live discovery", "Personalized feeds", "Creator follows", "iOS & Android"],
-    url: "https://whoslive.io/",
+    id: "whoslive", title: "WhosLive Discovery", type: "AI & workflow automation",
+    category: "Data & AI", role: "Co-founder & CTO",
+    summary: "I built the discovery pipeline that checks live streams across four platforms, translates titles and groups streams by category.",
+    description: "A stream can end between the time a platform lists it and the time a viewer opens the feed. I built the pipeline that brings Twitch, YouTube, Kick and Rumble into one searchable feed.",
+    contributions: [
+      "I scheduled collection across streaming platforms and matched each stream by platform and ID so a second pass could update the same record.",
+      "I separated discovery from live checks. If a platform is temporarily unavailable, the app can say so without marking the stream as over.",
+      "I integrated Gemini for title translation and unfamiliar categories. The pipeline checks existing category mappings first.",
+    ],
+    tools: ["Node.js", "Gemini", "Google Cloud", "Scheduled jobs", "Search"],
+    links: [["WhosLive", "https://whoslive.io/"]],
   },
   {
-    id: "farspeak", number: "02", title: "Farspeak", subtitle: "Your data. A conversation away.", category: "AR & AI", color: "teal", tapeLabel: "CTO", role: "Chief Technology Officer (CTO)", period: "Before WhosLive", type: "AI · Developer tools · Data",
-    summary: "An AI toolkit that makes structured data and documents queryable in natural language.",
-    description: "Before WhosLive, I served as CTO at Farspeak. The platform brings structured records and documents into a shared data layer, helping developers build AI applications that answer questions using their own data.",
-    highlights: ["Process JSON records and PDF documents through a JavaScript / TypeScript client.", "Keep stored data and its vector embeddings synchronized as records change.", "Query data in natural language, with support for retrieval-augmented generation and MongoDB Atlas."],
-    tools: ["AI developer tools", "JavaScript / TypeScript", "RAG", "Vector embeddings", "MongoDB Atlas"],
-    url: "https://github.com/farspeak/farspeak-js", urlLabel: "Explore Farspeak on GitHub",
+    id: "fluxmap", title: "Fluxmap", type: "Payment Intelligence System",
+    category: "Business systems", role: "Core backend and financial data pipeline",
+    summary: "I built the backend that reads Stripe reports, separates charges from fees and matches transactions to accounts.",
+    description: "A payment report can contain several entries for a single sale. Finance teams need to trace the amount a customer paid through to the fees and the account that received it.",
+    contributions: [
+      "I built the pipeline from Stripe report ingestion through transaction classification and account matching.",
+      "I streamed large reports in smaller pieces so the service could start work without loading the entire file into memory.",
+      "I separated charges and fee entries so the reporting layer could show where the difference came from.",
+    ],
+    tools: ["Stripe", "File streaming", "Transaction classification", "Reconciliation"],
+    links: [["Fluxmap", "https://www.fluxmap.io/"], ["Stripe App Marketplace", "https://marketplace.stripe.com/apps/fluxmap"]],
+    sample: "payments",
   },
   {
-    id: "fresh-ktm", number: "03", title: "Fresh KTM", subtitle: "From farm to a better system.", category: "PLATFORMS", year: "2022", color: "sage", role: "Lead Technical Consultant", type: "Agritech · ERP · Infrastructure",
-    summary: "Connecting the moving parts of an agritech business — from supply chain and inventory to point of sale.",
-    description: "An integrated ERP system designed around the everyday operations of an agritech business. My work brought supply chain, point-of-sale, accounting, and billing workflows into one scalable platform.",
-    contributions: ["Architected the system and led development across operational modules.", "Created accounting and billing functionality to support business requirements.", "Established CI/CD pipelines and DevOps practices for dependable delivery."],
-    tools: ["Full-stack development", "ERP", "CI/CD", "System design", "Supply chain"],
+    id: "radar", title: "WhosLive Radar", type: "Commerce data pipelines",
+    category: "Data & AI", role: "Data engineering and operations",
+    summary: "I run the pipelines that bring TikTok Shop product data and Whatnot seller data into Radar’s analytics.",
+    description: "A missing day in a product’s history can look like a drop in activity. I run the pipelines that bring TikTok Shop product data and Whatnot seller data into Radar’s analytics.",
+    contributions: [
+      "I built and operate scheduled ingestion and aggregation for product and seller analytics.",
+      "I built a recovery job that recalculates missing daily scores after a missed run.",
+      "I worked on database queries and the product and seller views that use those records.",
+    ],
+    tools: ["PostgreSQL", "Data ingestion", "Backfills", "Query tuning"],
+    links: [["WhosLive Radar", "https://radar.whoslive.io/"]],
+    sample: "ingestion",
   },
   {
-    id: "spelly", number: "04", title: "Spelly", subtitle: "A little more reality. A lot more imagination.", category: "AR & AI", year: "2021", color: "terracotta", role: "Lead Full-stack Developer", type: "iOS · Augmented reality · AI",
-    summary: "An AR storytelling app that brings digital stories into the physical world.",
-    description: "At a stealth AI startup, I led development of Spelly, an iOS storytelling app built with ARKit and RealityKit, connecting immersive scenes with machine learning and language models.",
-    contributions: ["Developed the native iOS experience and AR interactions.", "Integrated CoreML and LLM-powered features into the application.", "Engineered a scalable NoSQL backend on AWS, including serverless infrastructure."],
-    tools: ["Swift", "ARKit", "RealityKit", "CoreML", "LLMs", "AWS", "NoSQL"],
+    id: "fresh-ktm", title: "Fresh KTM", type: "Retail ERP",
+    category: "Business systems", role: "Lead technical consultant",
+    summary: "I led the team that connected purchasing, inventory, checkout and accounting in one system for a fresh food retailer.",
+    description: "When a shop returns goods to a supplier, the inventory team needs to know what left the shop and the finance team needs to know which supplier account changed.",
+    contributions: [
+      "I designed the system and led development across procurement, inventory and point of sale.",
+      "I connected purchase returns to vendors and worked on payments, invoices and the accounting ledgers behind them.",
+      "I set up automated builds and deployments for the engineering team.",
+    ],
+    tools: ["ERP", "Supply chain", "Point of sale", "Accounting", "CI/CD"],
   },
   {
-    id: "howapp", number: "05", title: "HowApp", subtitle: "Less planning. More play.", category: "MOBILE", year: "2019", color: "ochre", role: "Full-stack Developer / Project Manager", type: "Parenting · Mobile · Product",
-    summary: "A parenting platform built around practical activities, community, and play at home.",
-    description: "A product journey from the first idea to a delivered parenting app. I combined hands-on full-stack development with responsibility for the team and product direction.",
-    contributions: ["Led a team of developers and designers from concept to delivery.", "Shaped the product vision around practical value for parents.", "Built the application and its community-focused features."],
-    tools: ["Mobile development", "Full-stack development", "Product strategy", "UX", "Team leadership"],
+    id: "farspeak", title: "FarSpeak", type: "Natural language database queries",
+    category: "Data & AI", role: "Chief Technology Officer",
+    summary: "As CTO, I worked on a way to ask questions about MySQL and MongoDB data in plain language and turn answers into reports.",
+    description: "A team member could ask which tasks were highest priority and inspect the records behind the answer. I led engineering and worked directly on the desktop app.",
+    contributions: [
+      "Our team worked with MySQL and MongoDB. I implemented the desktop app’s MySQL connection.",
+      "I worked on streaming answers into the interface and presenting results as tables and reports.",
+    ],
+    tools: ["MySQL", "MongoDB", "TypeScript", "AI integration"],
+    links: [["FarSpeak JavaScript SDK", "https://github.com/farspeak/farspeak-js"]],
   },
   {
-    id: "otonomis", number: "06", title: "Otonomis", subtitle: "Making sense of things in motion.", category: "PLATFORMS", year: "2017", color: "blue", role: "ML Engineer / Full-stack Developer", type: "IoT · Native mobile · Real-time systems",
-    summary: "Fleet tracking that connects vehicles, real-time data, and the people managing them.",
-    description: "A comprehensive vehicle fleet management system, combining a scalable tracking server with native applications and reporting tools.",
-    contributions: ["Developed the tracking server and real-time data flows.", "Created native mobile apps for both iOS and Android.", "Connected location tracking and reporting in a unified fleet management experience."],
-    tools: ["IoT", "Machine learning", "iOS", "Android", "Real-time systems"],
+    id: "goldengoose", title: "Goldengoose", type: "Jewellery retail",
+    category: "Business systems", role: "Product engineering",
+    summary: "I built a jewellery management system covering purity-based gold pricing, worker ledgers and payments.",
+    description: "A jewellery shop needs to price gold by purity, track balances with workers and account for payments on both sides of a trade.",
+    contributions: [
+      "I implemented price calculations that take gold purity into account.",
+      "I built worker ledgers and payment workflows for purchases and sales.",
+    ],
+    tools: ["Retail software", "Pricing", "Ledgers", "Payments"],
   },
-] as const;
+  {
+    id: "lofam", title: "LOFAM Agri Lab", type: "E-commerce operations",
+    category: "Business systems", role: "E-commerce engineering",
+    summary: "I connected stock updates, barcode assignment, payments and checkout for an agricultural business.",
+    description: "I worked directly on the tools behind LOFAM’s online shop. The practical challenge was keeping the stock people could order aligned with inventory.",
+    contributions: [
+      "I worked on stock synchronization and barcode assignment for products.",
+      "I configured payments and built parts of the checkout flow.",
+    ],
+    tools: ["Inventory", "Barcodes", "E-commerce", "Payments"],
+    links: [["LOFAM Agri Lab", "https://lofamagri.com/"]],
+  },
+  {
+    id: "howapp", title: "HowApp", type: "Family activities · EduBaba GmbH",
+    category: "Apps & devices", role: "Full-stack developer and project manager",
+    summary: "I led developers and designers building a way for parents to find activities and plan time with their children.",
+    description: "At EduBaba GmbH in Berlin, we built HowApp around a simple question parents face every day. What can we do together today?",
+    contributions: [
+      "I led the team from the initial idea to delivery and built the activity discovery flow.",
+      "I connected activities such as home experiments to plans, calendars and recurring routines.",
+    ],
+    tools: ["Product ownership", "Mobile development", "APIs", "Scheduling"],
+  },
+  {
+    id: "spelly", title: "Spelly AI", type: "Augmented reality & video",
+    category: "Apps & devices", role: "Lead full-stack developer",
+    summary: "I built tools for creating 3D scenes and recording, rendering and exporting video on a phone.",
+    description: "Spelly brought AI-assisted storytelling into augmented reality. A creator could place a 3D scene in the room, capture a performance and export the result as a video.",
+    contributions: [
+      "I worked on scene creation and AI-assisted prompts for stories.",
+      "I built the on-device video workflow, including recording, combining clips, rendering and export.",
+      "I built backend services on AWS to support the app.",
+    ],
+    tools: ["ARKit", "RealityKit", "CoreML", "Video rendering", "AWS"],
+  },
+  {
+    id: "otonomis", title: "Otonomis", type: "GPS fleet management",
+    category: "Apps & devices", role: "Machine learning and full-stack engineering",
+    summary: "I built the tracking server and apps that let fleet operators follow vehicle locations and review reports.",
+    description: "Fleet operators needed both a live location and a way to look back at a vehicle’s movements. I worked across the devices, the server and the apps people used in the field.",
+    contributions: [
+      "I integrated GPS devices with a tracking server that received vehicle positions.",
+      "I built mobile apps and connected location data to web and mobile reporting.",
+    ],
+    tools: ["GPS", "IoT", "Real-time systems", "Mobile development"],
+  },
+];
+
+export const experience = [
+  { company: "WhosLive", role: "Co-founder & CTO", year: "Now", description: "I lead engineering and work with the founding team on product priorities. I built the Discovery automation engine, run Radar’s data pipelines and work on Stripe subscriptions, cloud infrastructure and releases." },
+  { company: "Simple Tech Solutions", role: "Consultant", year: "Now", description: "I advise the team on technology and product decisions." },
+  { company: "FarSpeak", role: "Chief Technology Officer", description: "I led engineering for a natural language interface to MySQL and MongoDB and built desktop features for queries, tables and reports." },
+  { company: "Fresh KTM", role: "Lead technical consultant", year: "2022", description: "I led development of an ERP spanning procurement, stock, point of sale, accounting and billing." },
+  { company: "Spelly AI", role: "Lead full-stack developer", year: "2021", description: "I built augmented reality and on-device video tools for AI-assisted storytelling." },
+  { company: "EduBaba GmbH · HowApp", role: "Full-stack developer & project manager", year: "2019", description: "I led developers and designers from the first concept to a working family activity planner." },
+  { company: "Otonomis", role: "ML engineer & full-stack developer", year: "2017", description: "I connected GPS devices, a tracking server and apps for fleet operators." },
+  { company: "Computer Science Research and Development Center", role: "Engineer", year: "2016", description: "I began my career researching and building cross-platform mobile applications." },
+];
 
 export const skillGroups = [
-  { number: "01", name: "Product & entrepreneurship", description: "Turn an ambitious idea into a focused first product.", evidence: "HowApp · concept to delivery", project: "howapp", tools: ["Product strategy", "Product management", "MVP scoping", "Prioritization", "Product delivery", "Business workflows"] },
-  { number: "02", name: "Leadership & execution", description: "Connect technical decisions, team direction, and business needs.", evidence: "Farspeak · CTO / Fresh KTM · technical lead", project: "farspeak", tools: ["Technical leadership", "Team leadership", "Cross-functional collaboration", "Project management", "Agile delivery", "Software architecture"] },
-  { number: "03", name: "Web & native mobile", description: "Build the part people actually touch.", evidence: "HowApp · mobile / Otonomis · iOS & Android", project: "otonomis", tools: ["TypeScript", "React", "Vue", "Swift", "React Native", "Flutter", "Native iOS & Android"] },
-  { number: "04", name: "AI & spatial computing", description: "Bring intelligence into software and stories into physical space.", evidence: "Spelly · AR storytelling / Farspeak · AI tools", project: "spelly", tools: ["LLMs", "CoreML", "Machine learning", "ARKit", "RealityKit", "AI product development", "IoT"] },
-  { number: "05", name: "Backend & architecture", description: "Make the experience dependable beneath the surface.", evidence: "Fresh KTM · integrated ERP", project: "fresh-ktm", tools: ["Node.js", "NestJS", "Express", "MongoDB", "NoSQL", "API design", "System design", "Real-time systems"] },
-  { number: "06", name: "Cloud & delivery", description: "Carry a product from the first deployment into everyday operation.", evidence: "Spelly · AWS / Fresh KTM · CI/CD", project: "spelly", tools: ["AWS", "Google Cloud", "AWS Lambda", "CloudFront", "CI/CD", "DevOps", "Scalable infrastructure"] },
+  { name: "Product & delivery", description: "I set priorities with founders, lead engineering and take responsibility for releases.", evidence: "HowApp", project: "howapp", tools: ["Project takeovers", "Product ownership", "Technical leadership", "Testing", "Deployment"] },
+  { name: "Business automation", description: "I connect the tools that teams use to sell, fulfil orders and get paid.", evidence: "Fresh KTM", project: "fresh-ktm", tools: ["HubSpot CRM", "Sales automation", "ERP", "Stripe", "Reconciliation"] },
+  { name: "Full-stack engineering", description: "I build the interface, the APIs and the services that run behind them.", evidence: "LOFAM", project: "lofam", tools: ["TypeScript", "React", "Node.js", "NestJS", "Java", "Python", "Mobile development"] },
+  { name: "Data & AI", description: "I build scheduled pipelines, repair missing history and integrate AI into workflows.", evidence: "WhosLive Radar", project: "radar", tools: ["PostgreSQL", "MySQL", "MongoDB", "Gemini", "Data pipelines", "API integration"] },
+  { name: "Cloud & DevOps", description: "I automate infrastructure and releases, then monitor how the services behave.", evidence: "WhosLive Discovery", project: "whoslive", tools: ["AWS", "GCP", "Terraform", "Kubernetes", "Pulumi", "CI/CD"] },
 ];
 
 export const channels = [
-  { id: "home", label: "Home", number: "01" },
-  { id: "about", label: "About", number: "02" },
-  { id: "work", label: "Work", number: "03" },
-  { id: "toolbox", label: "Skills", number: "04" },
-  { id: "contact", label: "Contact", number: "05" },
-  { id: "terminal", label: "Terminal", number: "06" },
-  { id: "leadership", label: "Approach", number: "07" },
-  { id: "arcade", label: "Play", number: "08" },
-  { id: "almanac", label: "Almanac", number: "09" },
+  { id: "home", label: "Home" },
+  { id: "about", label: "About" },
+  { id: "work", label: "Work" },
+  { id: "consulting", label: "Consulting" },
+  { id: "samples", label: "Samples" },
+  { id: "toolbox", label: "Skills" },
+  { id: "contact", label: "Contact" },
+  { id: "terminal", label: "Terminal" },
+  { id: "leadership", label: "Approach" },
+  { id: "arcade", label: "Play" },
+  { id: "almanac", label: "Almanac" },
 ] as const;
 
 export type Channel = typeof channels[number]["id"];
