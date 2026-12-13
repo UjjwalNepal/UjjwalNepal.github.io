@@ -19,7 +19,9 @@ export type Project = {
   role: string;
   summary: string;
   description: string;
+  heading?: string;
   contributions: string[];
+  takeaway?: string;
   tools: string[];
   links?: [string, string][];
   sample?: "ingestion" | "payments";
@@ -29,12 +31,13 @@ export const projects: Project[] = [
   {
     id: "whoslive", title: "WhosLive Discovery", type: "AI & workflow automation",
     category: "Data & AI", role: "Co-founder & CTO",
-    summary: "I built the discovery pipeline that checks live streams across four platforms, translates titles and groups streams by category.",
-    description: "A stream can end between the time a platform lists it and the time a viewer opens the feed. I built the pipeline that brings Twitch, YouTube, Kick and Rumble into one searchable feed.",
+    summary: "I built WhosLive’s discovery engine across four streaming platforms. It checks what’s still live, translates titles and maps unfamiliar categories into one searchable feed.",
+    description: "A viewer can find a stream in search just as it ends. But a stream can also disappear from a platform’s response during an outage. Treating both cases as “offline” would pull live creators out of the feed.",
+    heading: "How I separated discovery from verification",
     contributions: [
-      "I scheduled collection across streaming platforms and matched each stream by platform and ID so a second pass could update the same record.",
-      "I separated discovery from live checks. If a platform is temporarily unavailable, the app can say so without marking the stream as over.",
-      "I integrated Gemini for title translation and unfamiliar categories. The pipeline checks existing category mappings first.",
+      "I built the scheduled pipeline for Twitch, YouTube, Kick and Rumble. Repeat visits update the same stream using its platform and ID.",
+      "I separated the job that finds streams from the check that confirms whether they’re still live. When a source is unavailable, the app can show that uncertainty instead of telling viewers the broadcast ended.",
+      "I integrated Gemini for title translation and category matching. The pipeline reuses known category mappings and asks the model about unfamiliar labels, so a familiar category keeps the same meaning across runs.",
     ],
     tools: ["Node.js", "Gemini", "Google Cloud", "Scheduled jobs", "Search"],
     links: [["WhosLive", "https://whoslive.io/"]],
@@ -42,51 +45,56 @@ export const projects: Project[] = [
   {
     id: "fluxmap", title: "Fluxmap", type: "Payment Intelligence System",
     category: "Business systems", role: "Core backend and financial data pipeline",
-    summary: "I built the backend that reads Stripe reports, separates charges from fees and matches transactions to accounts.",
-    description: "A payment report can contain several entries for a single sale. Finance teams need to trace the amount a customer paid through to the fees and the account that received it.",
+    summary: "A platform could collect its commission and still lose money on a sale. I built the backend that traced those losses to individual Stripe Connect payments.",
+    description: "A platform can lose money on a successful payment. When it onboards a merchant through Stripe Connect and agrees to cover processing costs, its commission is only half the calculation. The cost of accepting the cards that merchant’s customers use can wipe out the commission.",
+    heading: "What did the platform keep on each charge?",
     contributions: [
-      "I built the pipeline from Stripe report ingestion through transaction classification and account matching.",
-      "I streamed large reports in smaller pieces so the service could start work without loading the entire file into memory.",
-      "I separated charges and fee entries so the reporting layer could show where the difference came from.",
+      "I built Fluxmap’s core backend and data pipeline. First I had to identify the connected merchant and how the money moved. Sometimes Stripe recorded an explicit application fee. In other cases, the commission was the difference between the charge and the transfer to the merchant.",
+      "A separate fee receipt could look like another payment. I classified it separately so it wouldn’t trigger a second lookup for processing costs.",
+      "I streamed Stripe reports in batches and matched fee entries back to the original transactions. That put interchange, card network fees and Stripe’s own fees alongside the commission for each charge.",
     ],
-    tools: ["Stripe", "File streaming", "Transaction classification", "Reconciliation"],
+    takeaway: "With that breakdown, a team could trace a loss back to a merchant’s payment mix and check whether the agreed commission still covered the cost of accepting those payments.",
+    tools: ["Stripe Connect", "Charge classification", "Fee reconciliation"],
     links: [["Fluxmap", "https://www.fluxmap.io/"], ["Stripe App Marketplace", "https://marketplace.stripe.com/apps/fluxmap"]],
     sample: "payments",
   },
   {
     id: "radar", title: "WhosLive Radar", type: "Commerce data pipelines",
     category: "Data & AI", role: "Data engineering and operations",
-    summary: "I run the pipelines that bring TikTok Shop product data and Whatnot seller data into Radar’s analytics.",
-    description: "A missing day in a product’s history can look like a drop in activity. I run the pipelines that bring TikTok Shop product data and Whatnot seller data into Radar’s analytics.",
+    summary: "I run the TikTok Shop and Whatnot data pipelines. I built a way to catch days when Radar had product scores but no category or shop scores.",
+    description: "Radar writes product, category and shop scores in sequence. A job that stopped after products left a date that looked complete if you only checked whether it had any records. The category and shop charts still had a hole.",
+    heading: "Repairing history while keeping today’s scores current",
     contributions: [
-      "I built and operate scheduled ingestion and aggregation for product and seller analytics.",
-      "I built a recovery job that recalculates missing daily scores after a missed run.",
-      "I worked on database queries and the product and seller views that use those records.",
+      "I built a check for each date and each level of the report. A missing set of shop scores flags the date even when product and category scores exist.",
+      "I gave the latest scores priority. Once they’re ready, the next scheduled pass can rebuild one missing day from historical inputs without replacing the current rankings.",
+      "I worked on the queries and views that turn TikTok Shop product and Whatnot seller data into analytics.",
     ],
-    tools: ["PostgreSQL", "Data ingestion", "Backfills", "Query tuning"],
+    takeaway: "The check detects an entire missing set of scores. Confirming that every individual product arrived requires a separate comparison with the source.",
+    tools: ["Java", "PostgreSQL", "Scheduled ingestion", "Backfills"],
     links: [["WhosLive Radar", "https://radar.whoslive.io/"]],
     sample: "ingestion",
   },
   {
     id: "fresh-ktm", title: "Fresh KTM", type: "Retail ERP",
     category: "Business systems", role: "Lead technical consultant",
-    summary: "I led the team that connected purchasing, inventory, checkout and accounting in one system for a fresh food retailer.",
-    description: "When a shop returns goods to a supplier, the inventory team needs to know what left the shop and the finance team needs to know which supplier account changed.",
+    summary: "I led the retail ERP build from purchasing to checkout. A return had to change both the stock on hand and the balance owed to the right supplier.",
+    description: "Two suppliers can deliver the same produce. When a store sends part of a delivery back, a stock adjustment alone leaves the accounts team with an unanswered question. Which supplier should the store pay less?",
+    heading: "Following a return through the business",
     contributions: [
-      "I designed the system and led development across procurement, inventory and point of sale.",
-      "I connected purchase returns to vendors and worked on payments, invoices and the accounting ledgers behind them.",
-      "I set up automated builds and deployments for the engineering team.",
+      "I designed the ERP and led the team building purchasing, inventory and point of sale. That gave us the purchase and stock records behind a return.",
+      "I linked returns to the vendor and worked on the invoices, payments and ledger entries the finance team uses to check the outstanding balance.",
     ],
     tools: ["ERP", "Supply chain", "Point of sale", "Accounting", "CI/CD"],
   },
   {
     id: "farspeak", title: "FarSpeak", type: "Natural language database queries",
     category: "Data & AI", role: "Chief Technology Officer",
-    summary: "As CTO, I worked on a way to ask questions about MySQL and MongoDB data in plain language and turn answers into reports.",
-    description: "A team member could ask which tasks were highest priority and inspect the records behind the answer. I led engineering and worked directly on the desktop app.",
+    summary: "As CTO I led work on a natural language interface to MySQL and MongoDB. Users could inspect the underlying records and build a report from the answer.",
+    description: "A written answer to a database question is hard to check on its own. At FarSpeak we wanted people to ask in plain language, inspect the rows behind the answer and use those results in a report.",
+    heading: "From a question to a report",
     contributions: [
-      "Our team worked with MySQL and MongoDB. I implemented the desktop app’s MySQL connection.",
-      "I worked on streaming answers into the interface and presenting results as tables and reports.",
+      "I led engineering across MySQL and MongoDB. In the desktop app, I implemented the MySQL connection.",
+      "I worked on streaming responses into the interface and displaying query results as tables, so the person asking the question could check individual records before sharing a report.",
     ],
     tools: ["MySQL", "MongoDB", "TypeScript", "AI integration"],
     links: [["FarSpeak JavaScript SDK", "https://github.com/farspeak/farspeak-js"]],
@@ -153,6 +161,7 @@ export const projects: Project[] = [
 export const experience = [
   { company: "WhosLive", role: "Co-founder & CTO", year: "Now", description: "I lead engineering and work with the founding team on product priorities. I built the Discovery automation engine, run Radar’s data pipelines and work on Stripe subscriptions, cloud infrastructure and releases." },
   { company: "Simple Tech Solutions", role: "Consultant", year: "Now", description: "I advise the team on technology and product decisions." },
+  { company: "Fluxmap", role: "Payment Intelligence System", description: "I built the backend that matched Stripe Connect payments to merchants and showed where fees exceeded the platform’s commission." },
   { company: "FarSpeak", role: "Chief Technology Officer", description: "I led engineering for a natural language interface to MySQL and MongoDB and built desktop features for queries, tables and reports." },
   { company: "Fresh KTM", role: "Lead technical consultant", year: "2022", description: "I led development of an ERP spanning procurement, stock, point of sale, accounting and billing." },
   { company: "Spelly AI", role: "Lead full-stack developer", year: "2021", description: "I built augmented reality and on-device video tools for AI-assisted storytelling." },

@@ -1,47 +1,61 @@
 export const samples = [
-  { id: "ingestion", title: "Recover a missing day", summary: "Replay a batch of daily records and check that an existing day is never counted twice." },
-  { id: "payments", title: "Reconcile a payout", summary: "Compare a bank deposit with a payment report and find the entry that explains the gap." },
-  { id: "sales", title: "Route a sales lead", summary: "See how a HubSpot-style workflow handles repeat enquiries, ownership and follow-up." },
+  { id: "payments", title: "How a profitable batch hides a loss", summary: "Trace a positive settlement total to a loss on one connected merchant. See what changes when a fee report arrives late." },
+  { id: "ingestion", title: "Can we trust this trend?", summary: "Find a partial scoring run and repair the history without delaying new rankings." },
+  { id: "sales", title: "Who owns the next conversation?", summary: "Reconcile two sources, a scheduled follow-up and a buyer’s reply in a sales pipeline." },
 ] as const;
 
 export type Sample = typeof samples[number];
 
-export const readings = [
-  { day: "Mon", orders: 18 }, { day: "Tue", orders: 12 }, { day: "Wed", orders: 21 },
-  { day: "Thu", orders: 16 }, { day: "Fri", orders: 20 },
-];
-export const initialDays = readings.filter(r => r.day !== "Wed");
+export const levels = ["Product", "Category", "Shop"] as const;
+type Day = { day: string; present: readonly typeof levels[number][] };
 
-export function replay(existing: typeof readings, batch: typeof readings) {
-  const byDay = new Map(existing.map(r => [r.day, r]));
-  let repeated = 0;
-  for (const row of batch) {
-    if (byDay.has(row.day)) repeated++;
-    else byDay.set(row.day, row);
-  }
-  return { rows: [...byDay.values()], added: byDay.size - existing.length, repeated };
-}
-
-// All monetary amounts in this sample are USD cents.
-export const report = { charges: 20000, fees: 650, refund: 4000, deposit: 15350 };
-export function reconcile(includeRefund: boolean) {
-  const expected = report.charges - report.fees - (includeRefund ? report.refund : 0);
-  return { expected, difference: expected - report.deposit };
-}
-
-type Lead = { email: string; source: string; owner: string };
-export const enquiries: Lead[] = [
-  { email: "lee@example.com", source: "Demo form", owner: "Alex" },
-  { email: "Lee@example.com", source: "Webinar", owner: "Sam" },
+export const initialDays: Day[] = [
+  { day: "Mon", present: levels }, { day: "Tue", present: ["Product"] },
+  { day: "Wed", present: levels }, { day: "Thu", present: ["Product", "Category"] },
+  { day: "Today", present: [] },
 ];
 
-export function routeLeads(events: Lead[]) {
-  const contacts = new Map<string, { owner: string; sources: Set<string> }>();
-  for (const { email, source, owner } of events) {
-    const key = email.trim().toLowerCase();
-    const contact = contacts.get(key) ?? { owner, sources: new Set<string>() };
-    contact.sources.add(source);
+export const missing = (row: Day) => levels.filter(level => !row.present.includes(level));
+
+// Prioritise today's scores before using a pass to rebuild a historical date.
+export function nextPass(days: Day[]) {
+  const current = days.find(row => row.day === "Today");
+  if (current && missing(current).length) return current;
+  return days.find(row => missing(row).length > 0);
+}
+
+export function runPass(days: Day[]) {
+  const next = nextPass(days);
+  return days.map(day => day === next ? { ...day, present: levels } : day);
+}
+
+type Event = { email: string } & (
+  { type: "enquiry"; source: string; owner: string } | { type: "reply" | "opt-out" }
+);
+
+export const demoRequest: Event = { type: "enquiry", email: "lee@example.com", source: "Demo request", owner: "Alex" };
+export const webinar: Event = { type: "enquiry", email: "Lee@example.com", source: "Webinar", owner: "Sam" };
+export const reply: Event = { type: "reply", email: demoRequest.email };
+export const optOut: Event = { type: "opt-out", email: demoRequest.email };
+
+type Contact = { owner?: string; sources: Set<string>; replied: boolean; optedOut: boolean };
+export function routeLeads(events: Event[]) {
+  const contacts = new Map<string, Contact>();
+  for (const event of events) {
+    const key = event.email.trim().toLowerCase();
+    const contact: Contact = contacts.get(key) ?? { sources: new Set(), replied: false, optedOut: false };
+    if (event.type === "enquiry") {
+      contact.owner ??= event.owner;
+      contact.sources.add(event.source);
+    } else if (event.type === "reply") contact.replied = true;
+    else contact.optedOut = true;
     contacts.set(key, contact);
   }
   return contacts;
+}
+
+export function nextAction(contact: Contact) {
+  if (contact.optedOut) return "Do not contact";
+  if (contact.replied) return "Review reply";
+  return "One reminder pending";
 }

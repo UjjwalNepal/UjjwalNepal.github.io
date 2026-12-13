@@ -36,11 +36,12 @@ export function WorkContent({ project }: { project?: Project }) {
       <div className="case-heading"><div><p className="eyebrow">{project.type}</p><h1>{project.title}</h1></div><ProjectMark id={project.id} /></div>
       <p className="content-lead">{project.description}</p>
       <div className="case-meta"><strong>{project.role}</strong><span>{project.tools.join(" · ")}</span></div>
-      <h2>What I built</h2>
+      <h2>{project.heading ?? "What I built"}</h2>
       <ul className="contributions">{project.contributions.map(item => <li key={item}>{item}</li>)}</ul>
+      {project.takeaway && <p className="case-takeaway">{project.takeaway}</p>}
       <div className="case-links">
         {project.links?.map(([label, url]) => <a key={url} className="text-action" href={url} target="_blank" rel="noreferrer">{label} <ArrowUpRight size={15} /></a>)}
-        {project.sample && <Link className="text-action" to={"/samples/" + project.sample + "/"}>Try a related example <ArrowRight size={15} /></Link>}
+        {project.sample && <Link className="text-action" to={"/samples/" + project.sample + "/"}>{project.sample === "payments" ? "Trace a loss to one charge" : "Inspect a partial scoring run"} <ArrowRight size={15} /></Link>}
         <a className="text-action" href={"mailto:" + profile.email + "?subject=" + encodeURIComponent("A project similar to " + project.title)}>Discuss a similar project <ArrowUpRight size={15} /></a>
       </div>
       <Link className="next-project" to={"/work/" + next.id + "/"}><span>Next project<strong>{next.title}</strong></span><ArrowRight size={22} /></Link>
@@ -58,8 +59,8 @@ export function WorkContent({ project }: { project?: Project }) {
 const services = [
   { title: "Fractional CTO & project takeovers", body: "I review the code and the running product with your team, flag risks and agree on the next release. I lead delivery, write code and leave the team with a release plan and handover notes.", to: "/work/farspeak/", example: "CTO work at FarSpeak" },
   { title: "SaaS builds & AI integration", body: "We pick a workflow and build it end to end, from the interface to billing and deployment. For AI features like translation or classification, we test the output together on real examples.", to: "/work/whoslive/", example: "AI-assisted discovery at WhosLive" },
-  { title: "End-to-end automation", body: "I trace leads from ads, social media and outreach through to a sale. I set up HubSpot pipelines, assign owners, automate follow-ups and connect the handoff to orders, invoicing and fulfilment.", to: "/samples/sales/", example: "Try a lead routing example" },
-  { title: "Data pipelines & payments", body: "I connect data sources, reconcile payment records and build checks for missing or repeated data. We test how to recover when an import fails.", to: "/work/fluxmap/", example: "Payment intelligence at Fluxmap" },
+  { title: "End-to-end automation", body: "I trace leads from ads, social media and outreach through to a sale. I set up HubSpot pipelines, assign owners, automate follow-ups and connect the handoff to orders, invoicing and fulfilment.", to: "/samples/sales/", example: "Review a sales handoff" },
+  { title: "Data pipelines & payments", body: "I trace what you earn on a payment after fees and which accounts cost more to serve than they bring in. For data products, I build checks for partial imports and ways to repair missing history.", to: "/work/fluxmap/", example: "Payment intelligence at Fluxmap" },
 ];
 
 export function ConsultingContent() {

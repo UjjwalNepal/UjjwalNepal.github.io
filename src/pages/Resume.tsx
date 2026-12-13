@@ -17,7 +17,7 @@ const roles = [
   },
   {
     company: "Fluxmap", role: "Payment Intelligence System · Backend engineering", project: "fluxmap",
-    details: ["I built the core backend and financial data pipeline. It streams Stripe reports, matches payments to accounts and separates charges from fees for reporting."],
+    details: ["I built the core backend that matched Stripe Connect charges, transfers and fees to each merchant, revealing payments where costs exceeded the platform’s commission."],
   },
   {
     company: "FarSpeak", role: "Chief Technology Officer", project: "farspeak",

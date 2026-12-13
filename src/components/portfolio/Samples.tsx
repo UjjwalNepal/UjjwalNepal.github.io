@@ -1,88 +1,87 @@
 import { useState } from "react";
-import { ArrowRight, RotateCcw } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { enquiries, initialDays, readings, reconcile, replay, report, routeLeads, samples, type Sample } from "@/lib/samples";
+import { demoRequest, initialDays, levels, missing, nextAction, nextPass, optOut, reply, routeLeads, runPass, samples, webinar, type Sample } from "@/lib/samples";
+import PaymentAnalysis from "./PaymentAnalysis";
 
 function Ingestion() {
-  const [batch, setBatch] = useState<ReturnType<typeof replay>>();
-  const rows = batch?.rows ?? initialDays;
-  const total = rows.reduce((sum, row) => sum + row.orders, 0);
+  const [days, update] = useState(initialDays);
+  const next = nextPass(days);
+  const history = days.filter(day => day.day !== "Today" && missing(day).length);
   return <>
-    <h2>Weekly orders</h2>
-    <p>Wednesday’s import failed. The source can resend all five days. What happens to the four we already have?</p>
-    <div className="daily-bars">{readings.map(({ day }) => {
-      const row = rows.find(r => r.day === day);
-      return <div key={day}><strong>{row?.orders ?? "Missing"}</strong><span style={{ height: row ? row.orders * 4 : 3 }} /><small>{day}</small></div>;
-    })}</div>
-    <div role="status" className="result">
-      <strong>{total} orders across {rows.length} days</strong>
-      {batch ? <span>{batch.added} new {batch.added === 1 ? "day" : "days"} added. Skipped {batch.repeated} existing days.</span>
-        : <span>The weekly total is incomplete.</span>}
+    <p className="content-lead">A daily job writes product scores first, then category and shop scores. Every past date has product data. Can an analyst compare shops across all four days?</p>
+    <div className="demo-area">
+      <h2>Daily score coverage</h2>
+      <p>Each cell shows whether that set of scores has any records. A missing set means the score is unknown, even if the shop made sales.</p>
+      <table className="margin-table coverage">
+        <thead><tr><th scope="col">Day</th>{levels.map(level => <th key={level} scope="col">{level}</th>)}</tr></thead>
+        <tbody>{days.map(row => <tr key={row.day}><th scope="row">{row.day}</th>{levels.map(level =>
+          <td key={level} className={row.present.includes(level) ? "gain" : "loss"}>{row.present.includes(level) ? "Present" : row.day === "Today" ? "Due" : "Missing"}</td>)}</tr>)}</tbody>
+      </table>
+      <div role="status" className="result">
+        <strong>{history.length ? "Shop history incomplete" : "All three sets are present"}</strong>
+        <span>{!next ? "The date gaps are filled. A separate check against the source would be needed to confirm every shop is represented."
+          : next.day === "Today" ? "Tuesday and Thursday are missing shop scores. Today’s rankings come first so rebuilding history won’t hold them up."
+          : next.day + " is missing " + missing(next).join(" and ").toLowerCase() + " scores. The next pass rebuilds one historical date, leaving the current rankings alone."}</span>
+      </div>
+      {next && <button className="solid-link" onClick={() => update(runPass)}>{next.day === "Today" ? "Score today" : "Rebuild " + next.day} <ArrowRight size={16} /></button>}
     </div>
-    <button className="solid-link" onClick={() => setBatch(replay(rows, readings))}>{batch ? "Replay again" : "Replay all five days"} <RotateCcw size={16} /></button>
-  </>;
-}
-
-const usd = (cents: number) => (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
-
-function Payments() {
-  const [refund, setRefund] = useState(false);
-  const { expected, difference } = reconcile(refund);
-  return <>
-    <h2>Bank deposit · {usd(report.deposit)}</h2>
-    <p>Two sales came to {usd(report.charges)}. The deposit is smaller than expected. A refund sits in a separate report.</p>
-    <dl className="sample-ledger">
-      <div><dt>Charges</dt><dd>{usd(report.charges)}</dd></div>
-      <div><dt>Processing fees</dt><dd>{usd(-report.fees)}</dd></div>
-      <div><dt><label><input type="checkbox" checked={refund} onChange={e => setRefund(e.target.checked)} />Include refund</label></dt><dd>{usd(-report.refund)}</dd></div>
-      <div><dt>Expected payout</dt><dd>{usd(expected)}</dd></div>
-    </dl>
-    <div role="status" className="result"><strong>{usd(difference)} difference</strong>
-      <span>{difference ? "The report still shows more money than the bank received." : "The payout matches the deposit once the refund is included."}</span>
-    </div>
+    <p className="method-note">This example assumes the underlying data is available for each date. <Link to="/work/radar/">Read how I handled missing scores at WhosLive Radar.</Link></p>
   </>;
 }
 
 function Sales() {
-  const [step, setStep] = useState(0);
-  const contacts = routeLeads(enquiries.slice(0, step + 1));
-  const contact = contacts.get(enquiries[0].email);
+  const [response, setResponse] = useState<"none" | "reply" | "stop">("reply");
+  const [firstDemo, setFirstDemo] = useState(true);
+  const incoming = response === "none" ? [] : [response === "reply" ? reply : optOut];
+  const events = firstDemo ? [demoRequest, ...incoming, webinar] : [webinar, ...incoming, demoRequest];
+  const contact = routeLeads(events).get(demoRequest.email);
+  const labels = { none: "No response", reply: "Replied", stop: "Opted out" };
   return <>
-    <h2>One buyer, two enquiries</h2>
-    <p>Lee requests a demo, then signs up for a webinar. Alex owns the demo request. Sam usually handles webinars.</p>
-    <dl className="sample-ledger">
-      <div><dt>Contact</dt><dd>{enquiries[0].email}</dd></div>
-      <div><dt>Sources</dt><dd>{[...contact.sources].join(" + ")}</dd></div>
-      <div><dt>Owner</dt><dd>{contact.owner}</dd></div>
-      <div><dt>Follow-up</dt><dd>{step === 2 ? "Cancelled" : "Tomorrow"}</dd></div>
-    </dl>
-    <div role="status" className="result"><strong>{contacts.size} contact · {step === 2 ? "No reminders" : "1 reminder"}</strong>
-      <span>{["The first enquiry goes to Alex.", "The email matches. Alex keeps the lead and both sources stay on the record.", "Lee replied. The workflow cancels the reminder so Alex can continue the conversation."][step]}</span>
+    <p className="content-lead">Alex handles demo requests. Sam handles webinars. Lee uses the same email for both, and the second form arrives after a follow-up is already queued.</p>
+    <div className="demo-area">
+      <h2>First enquiry</h2>
+      <div className="report-switch" role="group" aria-label="First enquiry">
+        <button aria-pressed={firstDemo} onClick={() => setFirstDemo(true)}>Demo request</button>
+        <button aria-pressed={!firstDemo} onClick={() => setFirstDemo(false)}>Webinar</button>
+      </div>
+      <h2>Before the second form</h2>
+      <div className="report-switch" role="group" aria-label="Buyer response">
+        {(["reply", "stop", "none"] as const).map(key => <button key={key} aria-pressed={response === key} onClick={() => setResponse(key)}>{labels[key]}</button>)}
+      </div>
+      <dl className="sample-ledger">
+        <div><dt>Contact</dt><dd>{demoRequest.email}</dd></div>
+        <div><dt>Source history</dt><dd>{[...contact.sources].join(" → ")}</dd></div>
+        <div><dt>Owner</dt><dd>{contact.owner}</dd></div>
+      </dl>
+      <div role="status" className="result"><strong>{nextAction(contact)}</strong>
+        <span>{contact.optedOut ? "Lee opted out. The second form adds a source without restarting outreach."
+          : contact.replied ? contact.owner + " gets the reply. The queue drops the reminder, and the second form can’t start a new sequence."
+          : contact.owner + " keeps the contact. The second form adds another source without giving the other rep a second reminder."}</span>
+      </div>
     </div>
-    {step < 2 && <button className="solid-link" onClick={() => setStep(step + 1)}>{step ? "Receive Lee’s reply" : "Add webinar signup"} <ArrowRight size={16} /></button>}
+    <p className="method-note">This example uses first-touch ownership and a single email address as the match key. A team with shared inboxes would need an additional identity check.</p>
   </>;
 }
 
-const demos = { ingestion: Ingestion, payments: Payments, sales: Sales };
+const demos = { ingestion: Ingestion, payments: PaymentAnalysis, sales: Sales };
 
 export default function Samples({ selected }: { selected?: Sample }) {
   const [run, setRun] = useState(0);
   if (!selected) return <div className="portfolio-content">
     <h1>Workflow samples</h1>
-    <p className="content-lead">Try a workflow with fictional records. Everything runs in your browser. No messages, payments or live data are involved.</p>
+    <p className="content-lead">Explore three decisions using fictional records. Everything runs in your browser. No messages or payments are sent.</p>
     <div className="sample-index">{samples.map(item => <Link className="work-row" key={item.id} to={"/samples/" + item.id + "/"}>
       <span className="work-description"><strong>{item.title}</strong><span>{item.summary}</span></span><ArrowRight size={22} />
     </Link>)}</div>
   </div>;
   const Demo = demos[selected.id];
   return <article className="portfolio-content samples">
-    <p className="eyebrow">Interactive sample · Fictional data · Runs in your browser</p>
+    <p className="eyebrow">Interactive sample · Fictional data</p>
     <h1>{selected.title}</h1>
-    <div className="demo-area">
-      <Demo key={run} />
-      <button className="text-action" onClick={() => setRun(run + 1)}>Reset example</button>
-    </div>
+    <Demo key={run} />
     <div className="case-links">
+      <button className="text-action" onClick={() => setRun(run + 1)}>Reset example</button>
       <Link className="text-action" to="/samples/">All samples <ArrowRight size={16} /></Link>
       <Link className="text-action" to="/consulting/">Discuss your workflow <ArrowRight size={16} /></Link>
     </div>

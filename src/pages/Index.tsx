@@ -40,9 +40,9 @@ function Home({ season }: { season: DeskSeason }) {
       <ProjectIndex items={projects.slice(0, 4)} />
     </section>
     <section className="home-notes" aria-label="Working together">
-      <div><p className="section-label-text">Interactive samples</p><h2>Why is the payout short?</h2>
-        <p>Match a payment report to a bank deposit, recover a missing day of data or route an inbound lead. Each example runs here with fictional records.</p>
-        <Link to="/samples/payments/">Try the payment example <ArrowRight size={17} /></Link>
+      <div><p className="section-label-text">Payment margins · Worked example</p><h2>Did both merchants cover their costs?</h2>
+        <p>Two merchants sell the same amount and pay the same commission. The platform makes money on one and loses money on the other. Follow the fees in a fictional settlement.</p>
+        <Link to="/samples/payments/">Trace the margin by merchant <ArrowRight size={17} /></Link>
       </div>
       <div><p className="section-label-text">Fractional & contract work</p><h2>Taking over an existing build?</h2>
         <p>I’ll walk through the product with you, check what’s running and agree on the next release. I lead the work and write code alongside your team.</p>
@@ -57,7 +57,7 @@ const pageDescriptions: Partial<Record<Channel, string>> = {
   work: "Explore my work on live discovery, AI workflows, payment intelligence, commerce data and retail systems.",
   about: profile.biography,
   consulting: "Hands-on fractional CTO and contract engineering for founders. Project takeovers, SaaS delivery, AI integrations, HubSpot automation and data pipelines.",
-  samples: "Try three interactive examples of data recovery, CRM automation and payment reconciliation using fictional records.",
+  samples: "Trace payment margins by merchant, check for partial analytics runs and review a CRM handoff using fictional records.",
   contact: "Contact Ujjwal Raj Nepal about a project, contract or fractional engineering role. Based in Nepal with US working hours overlap.",
 };
 
